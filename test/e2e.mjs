@@ -153,6 +153,10 @@ async function main() {
     check(await host.isVisible('#playerList'), '主播台出现小橘的席位');
     await host.waitText('#playerCount', '1 / 12');
     await host.waitFor(`document.querySelector('#playerList').textContent.includes('小橘')`, { label: '主播台名单包含小橘' });
+    // 手机端先拿到足够样本就会显示“可抢答”，而主播台要等服务器收到首个
+    // probe.pong 后的广播快照才从“正在校准”变为“已就绪”。公网往返较慢时
+    // 这中间会有一小段正常延迟，所以等待主播台追上，而不是立刻断言。
+    await host.waitFor(`document.querySelector('#rosterOnline').textContent.trim() === '1 在线 · 1 已就绪'`, { label: '主播台看到小橘完成网络延迟测量' });
     eq(await host.trimmedText('#rosterOnline'), '1 在线 · 1 已就绪', '小橘已完成网络延迟测量，星位就绪');
     await shot(playerA, '03-player-ready-phone.png');
 
