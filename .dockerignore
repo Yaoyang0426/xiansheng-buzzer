@@ -1,0 +1,14 @@
+artifacts
+.tmp
+docs
+test
+test-support
+runtime
+dist
+node_modules
+.git
+.gitignore
+*.log
+Dockerfile
+compose.yaml
+render.yaml

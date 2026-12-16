@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eef8ff">
+  <title>主持台 · 蓝星问答局</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/host.css">
+</head>
+<body class="page page--host">
+  <header class="host-topbar">
+    <div class="host-topstart">
+      <a class="brand" href="/" aria-label="蓝星问答局首页">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span class="brand-copy">
+          <span class="brand-name">蓝星问答局</span>
+          <span class="brand-en">LANXING QUIZ BUREAU</span>
+        </span>
+      </a>
+      <span class="host-role">十周年主持台</span>
+    </div>
+    <div class="host-tools">
+      <span class="room-pill">
+        <span class="room-pill-label">ROOM</span>
+        <b id="roomCode" class="mono">----</b>
+        <button id="copyCodeBtn" class="room-copy" type="button">复制</button>
+      </span>
+      <button class="btn btn--primary btn--sm host-invite-top" id="copyInviteBtn" type="button">
+        <span aria-hidden="true">↗</span><span>复制邀请</span>
+      </button>
+      <button class="host-sound" id="soundToggle" type="button" aria-pressed="true">音效开</button>
+      <span class="host-link-state"><i class="conn-dot" id="hostConnDot"></i><span id="hostConnText">连接中…</span></span>
+    </div>
+  </header>
+
+  <div class="host-shell">
+    <div id="reconnectBar" class="reconnect-bar" hidden>
+      <span class="reconnect-mark" aria-hidden="true">!</span>
+      <span id="reconnectText">连接中断，正在重连…</span>
+      <button id="reconnectNowBtn" class="reconnect-now" type="button">立即重连</button>
+    </div>
+
+    <main class="host-layout" id="hostLayout">
+      <section class="host-main">
+        <div class="control-deck" id="controlDeck">
+          <span class="deck-aurora deck-aurora--a" aria-hidden="true"></span>
+          <span class="deck-aurora deck-aurora--b" aria-hidden="true"></span>
+          <span class="deck-star deck-star--a" aria-hidden="true">✦</span>
+          <span class="deck-star deck-star--b" aria-hidden="true">✧</span>
+          <span class="deck-star deck-star--c" aria-hidden="true">·</span>
+
+          <div class="deck-head">
+            <div class="deck-head-main">
+              <span class="deck-kicker">HOST DECK <b>✦</b> 10TH</span>
+              <span class="deck-stage" id="roundStageTag"><i class="conn-dot"></i>等待出题</span>
+            </div>
+            <span class="deck-state" id="deckHostState">等待入场</span>
+            <span class="visually-hidden" id="rulesSummary" hidden></span>
+          </div>
+
+          <section class="gate-card" id="missingCredential" hidden>
+            <span class="gate-star" aria-hidden="true">✦</span>
+            <p class="eyebrow">HOST ACCESS</p>
+            <h1>没有找到主持台入口。</h1>
+            <p>回到首页，重新开启一场问答。</p>
+            <a class="btn btn--primary" href="/">回到首页</a>
+          </section>
+
+          <div class="deck-panel deck-panel--idle" id="stateIdle">
+            <div class="idle-art" aria-hidden="true">
+              <span class="idle-halo"></span>
+              <span class="idle-orbit idle-orbit--a"></span>
+              <span class="idle-orbit idle-orbit--b"></span>
+              <span class="idle-planet"></span>
+              <img class="idle-mascot" src="/assets/mascot.png" alt="" width="430" height="737">
+              <span class="idle-spark idle-spark--a">✦</span>
+              <span class="idle-spark idle-spark--b">✧</span>
+              <span class="idle-badge">10<small>TH</small></span>
+            </div>
+            <div class="idle-copy">
+              <p class="eyebrow deck-eyebrow">BLUE STAR SIGNAL</p>
+              <h1 class="deck-title" id="deckTitle">蓝星已就位，<br><span>请出题。</span></h1>
+              <p class="deck-lead">念完题目，启动倒计时。</p>
+              <div class="deck-action-row">
+                <button class="btn deck-arm" id="armBtn" type="button" disabled>
+                  <span class="deck-arm-star" aria-hidden="true">✦</span><span>启动倒计时</span>
+                </button>
+                <p class="deck-action-hint" id="armHint">正在读取房间信息…</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="deck-panel deck-panel--armed" id="stateArmed" hidden>
+            <div class="armed-copy">
+              <p class="eyebrow deck-eyebrow">GET READY</p>
+              <h1 class="deck-title">先别按。<br><span>等星号亮起。</span></h1>
+              <div class="armed-actions">
+                <button class="btn deck-soft-btn" id="cancelBtn" type="button">取消本轮</button>
+              </div>
+              <p class="foul-inline" id="armedFouls" hidden></p>
+            </div>
+            <div class="countdown-wrap">
+              <div class="countdown-orbit" aria-hidden="true"></div>
+              <div class="countdown-ring">
+                <svg viewBox="0 0 200 200" aria-hidden="true">
+                  <circle class="countdown-track" cx="100" cy="100" r="88"></circle>
+                  <circle class="countdown-progress" id="countdownProgress" cx="100" cy="100" r="88"></circle>
+                </svg>
+                <span class="countdown-number" id="countdownNumber">3</span>
+              </div>
+              <span class="countdown-caption">数到亮，再按</span>
+            </div>
+          </div>
+
+          <div class="deck-panel deck-panel--open" id="stateOpen" hidden>
+            <div class="open-copy">
+              <p class="open-live" id="openLiveText">本题可以抢答</p>
+              <h1 class="deck-title open-title" id="openTitle">星号已亮！<br><span>等第一声回应。</span></h1>
+              <p class="open-lead" id="openLead"></p>
+              <div class="open-actions">
+                <button class="btn deck-light-btn" id="closeBtn" type="button">立即揭晓</button>
+                <span class="open-deadline" id="openDeadline"></span>
+              </div>
+              <p class="foul-inline" id="openFouls" hidden></p>
+            </div>
+            <div class="open-side">
+              <div class="open-stats">
+                <span class="open-stats-label">收到回应</span>
+                <div class="open-count-line"><span class="open-count" id="buzzCount">0</span><span class="open-count-unit">人</span></div>
+                <span class="open-count-note" id="buzzCountNote">等待第一声回应</span>
+              </div>
+              <div class="collect-wrap" id="collectBar" hidden>
+                <div class="collect-top"><span id="collectLabel">信号汇聚中</span><b class="mono" id="collectCountdown">0.00 s</b></div>
+                <div class="collect-track"><span id="collectBarFill"></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="deck-panel deck-panel--result" id="stateResult" hidden>
+            <div class="confetti-layer" id="hostConfetti" aria-hidden="true"></div>
+            <div class="result-main">
+              <div class="result-copy">
+                <p class="eyebrow deck-eyebrow" id="resultEyebrow">第 1 题 · 本轮揭晓</p>
+                <div class="winner-line">
+                  <span class="winner-crown" id="winnerCrown" aria-hidden="true">✦</span>
+                  <div class="winner-text">
+                    <div class="winner-name-row">
+                      <h1 class="winner-name" id="winnerName">—</h1>
+                      <span class="winner-badge" id="winnerBadge" hidden>本轮最快</span>
+                    </div>
+                    <p class="winner-meta" id="winnerMeta"></p>
+                  </div>
+                </div>
+                <p class="result-note" id="resultNote"></p>
+              </div>
+              <div class="result-actions">
+                <button class="btn result-next-btn" id="nextRoundBtn" type="button">
+                  <span>下一题</span><span class="next-arrow" aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+            <div class="result-lower">
+              <div class="ranking-block">
+                <div class="ranking-head">
+                  <h2>回应顺序</h2>
+                  <span class="ranking-count" id="rankingCount">0 人回应</span>
+                </div>
+                <ol class="host-ranking" id="hostRanking"></ol>
+                <p class="ranking-empty" id="rankingEmpty">本轮无人回应。</p>
+              </div>
+              <div class="foul-card" id="hostFoulsCard" hidden>
+                <span class="foul-icon" aria-hidden="true">!</span>
+                <div><strong>按早了</strong><p id="hostFoulsText"></p></div>
+              </div>
+              <p id="resultMethod" hidden></p>
+            </div>
+          </div>
+
+          <div class="deck-foot">
+            <span class="clock-indicator" id="clockIndicator"><i class="conn-dot is-warn"></i><span id="clockText">正在联通蓝星…</span></span>
+            <span class="deck-foot-mark">LANXING QUIZ BUREAU <b>✦</b> 10TH</span>
+          </div>
+        </div>
+
+        <p class="host-only-note"><span aria-hidden="true">✦</span> 仅主持人可见 · 请勿公开投屏</p>
+      </section>
+
+      <aside class="host-side">
+        <section class="side-panel roster-panel" aria-labelledby="rosterTitle">
+          <div class="side-head">
+            <div>
+              <p class="side-eyebrow">CREW</p>
+              <h2 id="rosterTitle">选手席</h2>
+            </div>
+            <div class="roster-counts">
+              <span class="count-badge" id="playerCount">0 / 12</span>
+              <span class="roster-online" id="rosterOnline">0 在线 · 0 已就绪</span>
+            </div>
+          </div>
+
+          <div class="invite-box">
+            <label class="invite-label" for="invitePreview">参赛星位邀请链接</label>
+            <div class="invite-row">
+              <div class="invite-preview mono" id="invitePreview">开房后生成…</div>
+              <button class="invite-copy" id="copyInviteSideBtn" type="button">复制</button>
+            </div>
+            <p class="invite-tip">请私发给确认参赛的伙伴。</p>
+          </div>
+
+          <div class="roster-empty" id="playerEmpty">
+            <span class="empty-orbit" aria-hidden="true">✦</span>
+            <strong>席位空着</strong>
+            <p>把邀请链接发给选手。</p>
+          </div>
+          <ol class="roster-list" id="playerList" hidden></ol>
+
+          <p class="roster-foot"><span aria-hidden="true">✦</span> 全员就绪后，再启动星号。</p>
+        </section>
+
+        <details class="side-panel settings-panel" id="settingsPanel" open>
+          <summary class="side-head settings-head">
+            <div>
+              <p class="side-eyebrow">RULES</p>
+              <h2>节奏</h2>
+            </div>
+            <span class="settings-toggle"><span id="settingsToggleLabel">收起</span><i aria-hidden="true">⌃</i></span>
+          </summary>
+          <form id="settingsForm" novalidate>
+            <div class="setting-row">
+              <label for="settingCountdown">倒计时</label>
+              <select id="settingCountdown" aria-label="倒计时">
+                <option value="1000">1 秒</option><option value="2000">2 秒</option><option value="3000" selected>3 秒</option><option value="4000">4 秒</option><option value="5000">5 秒</option><option value="6000">6 秒</option><option value="8000">8 秒</option><option value="10000">10 秒</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="settingTieWindow">同频范围</label>
+              <select id="settingTieWindow" aria-label="同频范围">
+                <option value="0">0 ms</option><option value="15">15 ms</option><option value="30" selected>30 ms</option><option value="50">50 ms</option><option value="80">80 ms</option><option value="100">100 ms</option><option value="150">150 ms</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="settingTimeout">等待上限</label>
+              <select id="settingTimeout" aria-label="等待上限">
+                <option value="5000">5 秒</option><option value="10000">10 秒</option><option value="15000">15 秒</option><option value="30000">30 秒</option><option value="45000">45 秒</option><option value="60000" selected>60 秒</option><option value="90000">90 秒</option><option value="120000">120 秒</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="settingCollect">收尾等待</label>
+              <select id="settingCollect" aria-label="收尾等待">
+                <option value="150">150 ms</option><option value="300">300 ms</option><option value="450" selected>450 ms</option><option value="700">700 ms</option><option value="1000">1000 ms</option>
+              </select>
+            </div>
+            <div class="settings-foot">
+              <button class="btn btn--primary btn--sm settings-save" id="saveSettingsBtn" type="submit">保存</button>
+              <p class="settings-hint" id="settingsHint">下一轮生效。</p>
+            </div>
+          </form>
+        </details>
+
+        <section class="side-panel room-panel" aria-labelledby="roomTitle">
+          <div class="side-head">
+            <div>
+              <p class="side-eyebrow">ROOM</p>
+              <h2 id="roomTitle">房间</h2>
+            </div>
+          </div>
+          <div class="room-actions">
+            <button class="btn btn--ghost btn--block room-lock-btn" id="lockBtn" type="button">暂停入场</button>
+            <button class="btn room-new-btn btn--block" id="newRoomBtn" type="button">新建房间</button>
+          </div>
+          <p class="lock-note" id="lockNote">暂停后，新伙伴暂不能入场。</p>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div class="blocked-overlay" id="blockedOverlay" hidden>
+    <div class="blocked-card" role="alertdialog" aria-modal="true" aria-labelledby="blockedTitle">
+      <span class="blocked-star" aria-hidden="true">✦</span>
+      <p class="eyebrow">SIGNAL LOST</p>
+      <h1 id="blockedTitle">连接已暂停</h1>
+      <p id="blockedText"></p>
+      <div class="blocked-actions">
+        <button class="btn btn--primary" id="blockedRetryBtn" type="button">重新连接</button>
+        <a class="btn btn--ghost" href="/">回到首页</a>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="dialog-body">
+      <p class="eyebrow" id="confirmEyebrow">请确认</p>
+      <h2 id="confirmTitle"></h2>
+      <p class="dialog-text" id="confirmText"></p>
+      <div class="dialog-actions">
+        <button class="btn btn--ghost" id="confirmCancelBtn" type="button">取消</button>
+        <button class="btn btn--primary" id="confirmOkBtn" type="button">确认</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+  <script src="/js/host.js" type="module"></script>
+</body>
+</html>

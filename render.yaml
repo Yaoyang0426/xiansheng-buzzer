@@ -1,0 +1,21 @@
+# Render Blueprint：把此目录推到 Git 仓库后，在 Render 新建 Blueprint 并选择仓库。
+# 免费实例长时间无访问会休眠，正式直播请按 DEPLOY.md 调整为常驻方案。
+services:
+  - type: web
+    name: xiansheng-buzzer
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: MAX_ROOMS
+        value: "100"
+      - key: ROOM_IDLE_TTL_MINUTES
+        value: "120"
+      - key: CREATE_LIMIT_PER_MINUTE
+        value: "20"

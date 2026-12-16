@@ -1,0 +1,18 @@
+# 适合自己的 Docker 主机：默认只绑本机 127.0.0.1，由同机的 Caddy/Nginx 提供 HTTPS。
+# 纯 PaaS（Render / Railway / Zeabur）不需要用它，直接识别 Dockerfile。
+services:
+  xiansheng:
+    build: .
+    image: xiansheng-buzzer:local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      # 只有放在你信任的反向代理后面时才开启，详见 DEPLOY.md。
+      TRUST_PROXY: "1"
+      MAX_ROOMS: "100"
+      ROOM_IDLE_TTL_MINUTES: "120"
+      CREATE_LIMIT_PER_MINUTE: "20"

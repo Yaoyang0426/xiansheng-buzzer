@@ -1,0 +1,8 @@
+node_modules/
+.tmp/
+test-results/
+artifacts/
+runtime/
+dist/
+.env
+*.log

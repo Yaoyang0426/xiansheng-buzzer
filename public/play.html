@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071b4d">
+  <meta name="robots" content="noindex, nofollow">
+  <title>蓝星问答局 · 观众星位</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/play.css">
+</head>
+<body class="page page--play">
+  <div class="play-space" aria-hidden="true">
+    <span class="play-orbit play-orbit--one"></span>
+    <span class="play-orbit play-orbit--two"></span>
+    <span class="play-star play-star--a">✦</span>
+    <span class="play-star play-star--b">✦</span>
+    <span class="play-star play-star--c">·</span>
+    <span class="play-star play-star--d">✧</span>
+  </div>
+
+  <div class="play-shell">
+    <header class="play-topbar">
+      <a class="brand brand--light" href="/" aria-label="蓝星问答局首页">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span class="brand-copy">
+          <span class="brand-name">蓝星问答局</span>
+          <span class="brand-en">10TH · LANXING QUIZ</span>
+        </span>
+      </a>
+      <div class="play-topbar-right">
+        <span class="play-room-chip">房间 <strong class="mono" id="roomCode">----</strong></span>
+        <button class="play-sound-btn" id="soundToggle" type="button" aria-pressed="true">音效开</button>
+      </div>
+    </header>
+
+    <main class="play-main">
+      <!-- 入场 -->
+      <section class="play-card entry-card" id="entryView" aria-labelledby="entryTitle">
+        <div class="entry-constellation" aria-hidden="true">
+          <span class="entry-spark entry-spark--one">✦</span>
+          <span class="entry-spark entry-spark--two">✧</span>
+          <span class="entry-ring"></span>
+        </div>
+        <p class="entry-event"><span>10TH ANNIVERSARY</span>結城藍-larimar · 十周年纪念回</p>
+        <div class="entry-hero">
+          <div class="entry-hero-copy">
+            <p class="entry-step">蓝星问答局 · 观众入场</p>
+            <h1 id="entryTitle">十周年，<br><em>请回答。</em></h1>
+          </div>
+          <div class="entry-mascot-wrap" aria-hidden="true">
+            <span class="entry-mascot-orbit"></span>
+            <img class="entry-mascot" src="/assets/mascot.png" alt="" width="132" height="170" draggable="false">
+          </div>
+        </div>
+        <p class="entry-lead">
+          報上你的代號，領取專屬星位。听见起跑令，就按下亮起的星号。
+        </p>
+
+        <form class="entry-form" id="entryForm" novalidate>
+          <div class="entry-label-row">
+            <label for="nameInput">你的代号</label>
+            <span class="entry-label-note">会显示在主持台</span>
+          </div>
+          <div class="name-input-wrap">
+            <span class="name-input-star" aria-hidden="true">✦</span>
+            <input
+              id="nameInput"
+              name="nickname"
+              type="text"
+              maxlength="48"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              enterkeyhint="go"
+              placeholder="例如：小蓝"
+              aria-describedby="nameHint entryError"
+            >
+            <span class="name-count" id="nameCount">0 / 16</span>
+          </div>
+          <p class="name-hint" id="nameHint">最多 16 个字，不可以用特殊控制字符。</p>
+          <p class="entry-error" id="entryError" role="alert" hidden></p>
+          <button class="btn entry-submit" id="joinBtn" type="submit">
+            <span id="joinBtnText">登陆蓝星，准备抢答</span>
+            <span class="entry-arrow" aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <ul class="entry-points" aria-label="抢答规则摘要">
+          <li>
+            <span class="point-num" aria-hidden="true">01</span>
+            <strong>听口令</strong>
+            <small>倒计时内别按</small>
+          </li>
+          <li>
+            <span class="point-num" aria-hidden="true">02</span>
+            <strong>星号亮起再按</strong>
+            <small>越快按下越好</small>
+          </li>
+          <li>
+            <span class="point-num" aria-hidden="true">03</span>
+            <strong>抢跑本题失格</strong>
+            <small>下一题可以重新抢</small>
+          </li>
+        </ul>
+        <p class="entry-foot">请只使用主持人私发给你的专属邀请链接。</p>
+      </section>
+
+      <!-- 席位 -->
+      <section class="play-seat" id="seatView" hidden aria-label="我的观众星位">
+        <header class="player-head">
+          <div class="player-id">
+            <span class="player-avatar" id="playerAvatar" aria-hidden="true">?</span>
+            <div class="player-id-copy">
+              <span class="player-id-label">我的星位</span>
+              <strong id="playerName">选手</strong>
+            </div>
+          </div>
+          <div class="player-net" id="playerNet" role="status">
+            <i class="conn-dot" id="netDot"></i>
+            <span id="netText">正在入场…</span>
+          </div>
+        </header>
+
+        <div class="round-strip">
+          <span class="round-status" id="roundStatus"><i class="conn-dot"></i><span id="roundStatusText">等待主持发令</span></span>
+          <span class="round-number mono" id="roundNumber">READY</span>
+        </div>
+
+        <div class="buzzer-area" id="buzzerArea">
+          <div class="buzzer-copy">
+            <p class="buzzer-kicker" id="buzzerKicker">STAND BY</p>
+            <h1 id="buzzerHeadline">等主持发令。</h1>
+            <p class="buzzer-sub" id="buzzerSub">先听题。等星号亮起来，才是有效的时机。</p>
+          </div>
+
+          <div class="buzzer-orbit">
+            <span class="orbit-ring orbit-ring--one" aria-hidden="true"></span>
+            <span class="orbit-ring orbit-ring--two" aria-hidden="true"></span>
+            <button class="buzzer" id="buzzerBtn" type="button" disabled>
+              <span class="buzzer-glow" aria-hidden="true"></span>
+              <span class="buzzer-inner">
+                <span class="buzzer-small" id="buzzerSmall">还没开始</span>
+                <strong class="buzzer-main" id="buzzerMain">等</strong>
+                <span class="buzzer-hint" id="buzzerHint">听口令</span>
+              </span>
+            </button>
+          </div>
+
+          <p class="buzzer-footnote" id="buzzerFootnote">倒计时结束前按下会算抢跑，本题失去抢答资格。</p>
+
+          <div class="stage-alert" id="stageAlert" role="status" hidden>
+            <i class="stage-alert-mark" aria-hidden="true">!</i>
+            <div>
+              <strong id="stageAlertTitle"></strong>
+              <span id="stageAlertText"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="player-result" id="playerResult" hidden>
+          <div class="player-confetti confetti-layer" id="playerConfetti" aria-hidden="true"></div>
+          <div class="player-result-head">
+            <p class="buzzer-kicker" id="playerResultKicker">ROUND 01 · 结果</p>
+            <h2 id="playerResultTitle">结果揭晓！</h2>
+            <p class="player-result-sub" id="playerResultSub"></p>
+          </div>
+
+          <div class="outcome-card" id="playerOutcomeCard">
+            <span class="outcome-icon" id="playerOutcomeIcon" aria-hidden="true">♛</span>
+            <div class="outcome-copy">
+              <span class="outcome-label" id="playerOutcomeLabel">本轮胜者</span>
+              <strong id="playerOutcomeName">—</strong>
+              <span class="outcome-meta" id="playerOutcomeMeta"></span>
+            </div>
+            <span class="outcome-badge" id="playerOutcomeBadge" hidden></span>
+          </div>
+
+          <p class="player-result-explain" id="playerResultExplain"></p>
+
+          <div class="player-mini-ranking-wrap" id="playerMiniRankingWrap" hidden>
+            <div class="mini-heading">
+              <span>回应顺序</span>
+              <span class="mono" id="playerRankingCount"></span>
+            </div>
+            <ol class="player-ranking" id="playerRankingList"></ol>
+          </div>
+
+          <div class="player-wait-next">
+            <i class="conn-dot is-online"></i>
+            <span id="playerNextNote">等主持宣布下一题。保持页面打开，别锁屏。</span>
+          </div>
+        </div>
+
+        <footer class="player-foot">
+          <span class="player-clock"><i class="conn-dot" id="footerClockDot"></i><span id="footerClockText">正在校准时钟…</span></span>
+          <span class="player-foot-rule">时间以服务器为准</span>
+        </footer>
+      </section>
+
+      <!-- 无法继续 / 席位被占用 / 被请出 -->
+      <section class="play-card blocked-view" id="blockedView" hidden aria-labelledby="blockedTitle">
+        <div class="blocked-icon" id="blockedIcon" aria-hidden="true">!</div>
+        <p class="entry-step">蓝星问答局 · 席位通知</p>
+        <h1 id="blockedTitle">连接中断</h1>
+        <p class="blocked-lead" id="blockedText"></p>
+        <div class="blocked-actions">
+          <button class="btn entry-submit" id="blockedPrimaryBtn" type="button">重新连接</button>
+          <a class="btn blocked-home" href="/">回到首页</a>
+        </div>
+        <p class="blocked-foot">如果你认为这是误操作，请联系主持人重新发送邀请链接。</p>
+      </section>
+    </main>
+
+    <footer class="play-page-foot">
+      <span>蓝星问答局</span><i>✦</i><span>十周年，请回答。</span>
+    </footer>
+  </div>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+  <script type="module" src="/js/play.js"></script>
+</body>
+</html>
