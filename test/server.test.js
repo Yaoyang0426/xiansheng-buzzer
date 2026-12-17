@@ -82,14 +82,42 @@ test('player names are trimmed, length-limited, and unique case-insensitively', 
   buzz.stop();
 });
 
-test('a room holds at most 12 players', () => {
+test(`a room holds at most ${MAX_PLAYERS} players by default`, () => {
   const { buzz, code } = setup();
   for (let i = 0; i < MAX_PLAYERS - 1; i += 1) join(buzz, code);
   const last = join(buzz, code);
   assert.ok(last.id);
+  assert.equal(last.welcome.snapshot.maxPlayers, MAX_PLAYERS);
+  assert.equal(last.welcome.snapshot.players.length, MAX_PLAYERS);
   const extra = open(buzz);
-  extra.send({ type: 'hello', role: 'player', room: code, name: '第十三位' });
+  extra.send({ type: 'hello', role: 'player', room: code, name: '加座观众' });
   assert.equal(extra.last('error').code, 'ROOM_FULL');
+  assert.match(extra.last('error').message, new RegExp(`最多 ${MAX_PLAYERS} 位`));
+  buzz.stop();
+});
+
+test('room capacity is configurable and still lets existing seats reconnect when full', () => {
+  const buzz = new BuzzServer({ maxPlayers: 3, cleanupIntervalMs: 60_000 });
+  const { code } = buzz.createRoom();
+  const first = join(buzz, code, '一号');
+  join(buzz, code, '二号');
+  const third = join(buzz, code, '三号');
+  assert.equal(third.welcome.snapshot.maxPlayers, 3);
+  assert.equal(third.welcome.snapshot.players.length, 3);
+
+  const extra = open(buzz);
+  extra.send({ type: 'hello', role: 'player', room: code, name: '四号' });
+  assert.equal(extra.last('error').code, 'ROOM_FULL');
+  assert.match(extra.last('error').message, /最多 3 位/);
+
+  const returning = open(buzz);
+  returning.send({ type: 'hello', role: 'player', room: code, name: '一号', token: first.token });
+  assert.equal(returning.last('welcome').you.playerId, first.id);
+  assert.equal(returning.last('welcome').snapshot.maxPlayers, 3);
+
+  assert.throws(() => new BuzzServer({ maxPlayers: 1 }), /2～200/);
+  assert.throws(() => new BuzzServer({ maxPlayers: 201 }), /2～200/);
+  assert.throws(() => new BuzzServer({ maxPlayers: 2.5 }), /2～200/);
   buzz.stop();
 });
 

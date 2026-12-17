@@ -151,7 +151,7 @@ async function main() {
     await playerA.waitText('#footerClockText', /时钟已校准/);
     await playerA.waitForVisible('#buzzerArea');
     check(await host.isVisible('#playerList'), '主播台出现小橘的席位');
-    await host.waitText('#playerCount', '1 / 12');
+    await host.waitText('#playerCount', '1 / 60');
     await host.waitFor(`document.querySelector('#playerList').textContent.includes('小橘')`, { label: '主播台名单包含小橘' });
     // 手机端先拿到足够样本就会显示“可抢答”，而主播台要等服务器收到首个
     // probe.pong 后的广播快照才从“正在校准”变为“已就绪”。公网往返较慢时
@@ -181,7 +181,7 @@ async function main() {
     await playerB.waitText('#playerName', '阿澈');
     await playerB.waitFor(READY.idle, { label: '阿澈进入座位并等待发令' });
     await playerB.waitText('#netText', /可抢答/);
-    await host.waitText('#playerCount', '2 / 12');
+    await host.waitText('#playerCount', '2 / 60');
     await host.waitText('#rosterOnline', '2 在线 · 2 已就绪');
     await host.waitFor(`!document.querySelector('#armBtn').disabled`, { label: '两位选手就绪后可开始' });
     eq(await host.trimmedText('#deckHostState'), '全员就绪 · 可开始', '主播台判断全员就绪');

@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attachWebSocketServer } from './src/ws.js';
-import { BuzzServer } from './src/buzz-server.js';
+import { BuzzServer, MAX_PLAYERS, MAX_PLAYERS_LIMIT } from './src/buzz-server.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_PUBLIC = path.join(__dirname, 'public');
@@ -101,6 +101,7 @@ export function createApp({
         ok: true,
         service: 'xiansheng-buzzer',
         rooms: buzz.rooms.size,
+        maxPlayersPerRoom: buzz.maxPlayers,
         now: Date.now(),
       });
       return;
@@ -235,9 +236,10 @@ async function main() {
   // capped so anonymous traffic cannot grow memory without bound.
   const idleTtlMinutes = envInteger('ROOM_IDLE_TTL_MINUTES', 120, 1, 24 * 60);
   const maxRooms = envInteger('MAX_ROOMS', 200, 1, 100_000);
+  const maxPlayersPerRoom = envInteger('MAX_PLAYERS_PER_ROOM', MAX_PLAYERS, 2, MAX_PLAYERS_LIMIT);
   const createLimitPerMinute = envInteger('CREATE_LIMIT_PER_MINUTE', 30, 1, 10_000);
   const trustProxy = envFlag('TRUST_PROXY', false);
-  const buzz = new BuzzServer({ idleTtlMs: idleTtlMinutes * 60_000 });
+  const buzz = new BuzzServer({ idleTtlMs: idleTtlMinutes * 60_000, maxPlayers: maxPlayersPerRoom });
   const app = createApp({ buzz, maxRooms, createLimitPerMinute, trustProxy });
   app.buzz.on('serverError', (error) => console.error('[serverError]', error));
   app.server.on('error', (error) => {

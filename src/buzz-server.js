@@ -2,7 +2,8 @@ import crypto from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import { rankBuzzes, roundMs } from './judge.js';
 
-export const MAX_PLAYERS = 12;
+export const MAX_PLAYERS = 60;
+export const MAX_PLAYERS_LIMIT = 200;
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no I, O, 0, 1
 export const DEFAULT_CONFIG = Object.freeze({
   countdownMs: 3000,
@@ -43,10 +44,19 @@ function isIntInRange(value, min, max) {
  * so the same instance is used by the HTTP/WebSocket server and unit tests.
  */
 export class BuzzServer extends EventEmitter {
-  constructor({ now = () => Date.now(), idleTtlMs = IDLE_TTL_MS, cleanupIntervalMs = 60_000 } = {}) {
+  constructor({
+    now = () => Date.now(),
+    idleTtlMs = IDLE_TTL_MS,
+    cleanupIntervalMs = 60_000,
+    maxPlayers = MAX_PLAYERS,
+  } = {}) {
     super();
+    if (!Number.isInteger(maxPlayers) || maxPlayers < 2 || maxPlayers > MAX_PLAYERS_LIMIT) {
+      throw new RangeError(`maxPlayers 必须是 2～${MAX_PLAYERS_LIMIT} 的整数。`);
+    }
     this.now = now;
     this.idleTtlMs = idleTtlMs;
+    this.maxPlayers = maxPlayers;
     this.rooms = new Map();
     this.connections = new Map(); // WsConnection -> client context
     this.probeSeq = 0;
@@ -227,8 +237,8 @@ export class BuzzServer extends EventEmitter {
     }
 
     if (room.locked) return this.sendError(client, 'ROOM_LOCKED', '主持已暂停新伙伴入场，已在房间的伙伴仍可重连。');
-    if (room.players.size >= MAX_PLAYERS) {
-      return this.sendError(client, 'ROOM_FULL', `这个房间最多 ${MAX_PLAYERS} 位参赛伙伴，位置已经满了。`);
+    if (room.players.size >= this.maxPlayers) {
+      return this.sendError(client, 'ROOM_FULL', `这个房间最多 ${this.maxPlayers} 位参赛伙伴，位置已经满了。`);
     }
     const cleaned = cleanName(msg.name);
     if (!cleaned.ok) return this.sendError(client, 'BAD_NAME', cleaned.message);
@@ -754,7 +764,7 @@ export class BuzzServer extends EventEmitter {
       code: room.code,
       locked: room.locked,
       hostOnline: Boolean(room.hostConn && room.hostConn.open),
-      maxPlayers: MAX_PLAYERS,
+      maxPlayers: this.maxPlayers,
       config: { ...room.config },
       players: [...room.players.values()].map((p) => ({
         id: p.id,

@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test test/judge.test.js test/server.test.js test/http.test.js",
-    "test:e2e": "node test/e2e.mjs"
+    "test:e2e": "node test/e2e.mjs",
+    "test:capacity": "node test/capacity-smoke.mjs"
   },
   "engines": {
     "node": ">=22.4"

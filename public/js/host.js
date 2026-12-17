@@ -716,6 +716,7 @@ function renderResult(round) {
 
   els.rankingCount.textContent = `${safeNumber(result.totalValid, ranking.length)} 位有效回应${result.totalFouls ? ` · ${result.totalFouls} 人按早` : ''}`;
   els.hostRanking.replaceChildren();
+  els.hostRanking.scrollTop = 0;
   for (const entry of ranking) {
     const row = createEl('li', `ranking-row${entry.rank === 1 ? ' is-first' : ''}`);
     row.appendChild(createEl('span', 'rank-num', String(entry.rank ?? '')));
@@ -750,7 +751,7 @@ function renderRoster() {
   const players = state?.players || [];
   const online = onlinePlayers();
   const ready = online.filter((p) => p.calibrated);
-  els.playerCount.textContent = `${players.length} / ${safeNumber(state?.maxPlayers, 12)}`;
+  els.playerCount.textContent = `${players.length} / ${safeNumber(state?.maxPlayers, 60)}`;
   els.rosterOnline.textContent = `${online.length} 在线 · ${ready.length} 已就绪`;
   els.playerEmpty.hidden = players.length > 0;
   els.playerList.hidden = players.length === 0;

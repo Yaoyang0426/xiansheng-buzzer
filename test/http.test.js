@@ -123,6 +123,7 @@ test('server entry applies hosting environment variables', async () => {
       HOST: '127.0.0.1',
       PORT: '0',
       MAX_ROOMS: '1',
+      MAX_PLAYERS_PER_ROOM: '30',
       CREATE_LIMIT_PER_MINUTE: '1',
       ROOM_IDLE_TTL_MINUTES: '5',
       TRUST_PROXY: '1',
@@ -136,6 +137,7 @@ test('server entry applies hosting environment variables', async () => {
     const health = await fetch(`${base}/api/health`).then((r) => r.json());
     assert.equal(health.ok, true);
     assert.equal(health.service, 'xiansheng-buzzer');
+    assert.equal(health.maxPlayersPerRoom, 30, 'per-room capacity comes from env');
 
     const a = await createRoom(base, { 'X-Forwarded-For': '203.0.113.10' });
     assert.equal(a.status, 201);
@@ -153,27 +155,33 @@ test('server entry applies hosting environment variables', async () => {
 });
 
 test('server entry rejects an invalid hosting configuration clearly', async () => {
-  const child = spawn(process.execPath, ['server.js'], {
-    cwd: ROOT,
-    env: { ...process.env, HOST: '127.0.0.1', PORT: '0', MAX_ROOMS: 'not-a-number' },
-    stdio: ['ignore', 'ignore', 'pipe'],
-  });
-  let errors = '';
-  child.stderr.setEncoding('utf8');
-  child.stderr.on('data', (chunk) => {
-    errors += chunk;
-  });
-  const code = await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      child.kill();
-      reject(new Error('invalid configuration should exit quickly'));
-    }, 10_000);
-    child.once('exit', (exitCode) => {
-      clearTimeout(timer);
-      resolve(exitCode);
+  for (const [name, value] of [
+    ['MAX_ROOMS', 'not-a-number'],
+    ['MAX_PLAYERS_PER_ROOM', '1'],
+    ['MAX_PLAYERS_PER_ROOM', '201'],
+  ]) {
+    const child = spawn(process.execPath, ['server.js'], {
+      cwd: ROOT,
+      env: { ...process.env, HOST: '127.0.0.1', PORT: '0', [name]: value },
+      stdio: ['ignore', 'ignore', 'pipe'],
     });
-    child.once('error', reject);
-  });
-  assert.equal(code, 1);
-  assert.match(errors, /MAX_ROOMS 必须是/);
+    let errors = '';
+    child.stderr.setEncoding('utf8');
+    child.stderr.on('data', (chunk) => {
+      errors += chunk;
+    });
+    const code = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        child.kill();
+        reject(new Error('invalid configuration should exit quickly'));
+      }, 10_000);
+      child.once('exit', (exitCode) => {
+        clearTimeout(timer);
+        resolve(exitCode);
+      });
+      child.once('error', reject);
+    });
+    assert.equal(code, 1, `${name}=${value} should be rejected`);
+    assert.match(errors, new RegExp(`${name} 必须是`));
+  }
 });

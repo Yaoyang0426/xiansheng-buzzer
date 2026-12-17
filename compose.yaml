@@ -14,5 +14,6 @@ services:
       # 只有放在你信任的反向代理后面时才开启，详见 DEPLOY.md。
       TRUST_PROXY: "1"
       MAX_ROOMS: "100"
+      MAX_PLAYERS_PER_ROOM: "60"
       ROOM_IDLE_TTL_MINUTES: "120"
       CREATE_LIMIT_PER_MINUTE: "20"

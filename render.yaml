@@ -15,6 +15,8 @@ services:
         value: "1"
       - key: MAX_ROOMS
         value: "100"
+      - key: MAX_PLAYERS_PER_ROOM
+        value: "60"
       - key: ROOM_IDLE_TTL_MINUTES
         value: "120"
       - key: CREATE_LIMIT_PER_MINUTE
